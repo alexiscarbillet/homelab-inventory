@@ -1,0 +1,92 @@
+<!doctype html>
+<html dir="ltr" lang="{{ app.request.locale }}" theme="light">
+    <head>
+        <meta charset="utf-8"/>
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <meta name="description" content="{% block description %}{{ 'meta.description'|trans }}{% endblock %}">
+        <title>{% block title %}{{ appName() }}{% endblock %}</title>
+
+        {% block meta %}
+            {{ include('App/_partials/_meta.html.twig') }}
+        {% endblock %}
+
+        <link rel="manifest" href="{{ path('app_manifest') }}">
+
+        {% set hasAppLogo = appLogo(512) is not null %}
+        {% for size in [16, 32, 48, 72, 128, 192] %}
+            <link rel="icon" sizes="{{ size }}x{{ size }}" type="image/png" href="{{ asset(hasAppLogo ? appLogo(size) : 'icons/round/' ~ size ~ '.png') }}">
+        {% endfor %}
+
+        <!-- Android  -->
+        <meta name="theme-color" content="#009688">
+        <meta name="mobile-web-app-capable" content="yes">
+
+        <!-- iOS -->
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="#009688">
+        <meta name="apple-mobile-web-app-title" content="{{ appName() }}">
+        {% for size in hasAppLogo ? [512, 256, 96, 72, 48] : [1024, 512, 256, 96, 72, 48] %}
+            <link rel="apple-touch-icon" sizes="{{ size }}x{{ size }}" type="image/png" href="{{ asset(hasAppLogo ? appLogo(size) : 'icons/square/' ~ size ~ '.png') }}">
+        {% endfor %}
+
+        <!-- Windows  -->
+        <meta name="msapplication-navbutton-color" content="#009688">
+        <meta name="msapplication-TileColor" content="#009688">
+        <meta name="msapplication-TileImage" content="{{ asset(hasAppLogo ? appLogo(144) : 'icons/square/144.png') }}">
+        <meta name="msapplication-square72x72logo" content="{{ asset(hasAppLogo ? appLogo(72) : 'icons/square/72.png') }}">
+
+        {% block stylesheets %}
+            {{ reprise_entry_link_tags('app') }}
+
+            {% if app.user is null or app.user.theme == 'browser' %}
+                {{ reprise_entry_link_tags('light', attributes={media: '(prefers-color-scheme: light)'}) }}
+                {{ reprise_entry_link_tags('dark', attributes={media: '(prefers-color-scheme: dark)'}) }}
+
+                <style media="(prefers-color-scheme: dark)">{{ getConfigurationValue('custom-dark-theme-css')|raw }}</style>
+                <style media="(prefers-color-scheme: light)">{{ getConfigurationValue('custom-light-theme-css')|raw }}</style>
+            {% else %}
+                {{ reprise_entry_link_tags(app.user.theme) }}
+
+                {% if app.user.theme == 'dark' %}
+                    <style>{{ getConfigurationValue('custom-dark-theme-css')|raw  }}</style>
+                {% else %}
+                    <style>{{ getConfigurationValue('custom-light-theme-css')|raw }}</style>
+                {% endif %}
+            {% endif %}
+        {% endblock %}
+
+        {% block javascripts %}
+            {{ reprise_entry_script_tags('app') }}
+            <script src="{{ asset('build/materialize.min.js') }}"></script>
+        {% endblock %}
+    </head>
+    <body class="
+            {{ is_granted('IS_AUTHENTICATED_REMEMBERED') == false and context == 'default' ? 'unauthorized ' }}
+            {{ app.request.cookies.get('sidebar_collapsed') ? 'collapsed ' }}
+            {{ status_code is defined ? 'error ' }}
+        ">
+
+    {% block body %}{% endblock %}
+    <div id="settings" data-date-format="{{ app.user.dateFormatForJs|default('yyyy-mm-dd') }}" data-first-day-of-week="{{ app.user.firstDayOfWeek|default(1) }}"
+    ></div>
+    <div id="offline-message"
+         data-controller="offline-message"
+         data-action="online@window->offline-message#hide offline@window->offline-message#show"
+         class="valign-wrapper hidden">
+        <span>{{ 'message.offline'|trans }}</span>
+    </div>
+
+    <svg aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden;" version="1.1"
+         xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+        <defs>
+            <symbol id="icon-star" viewBox="0 0 26 28">
+                <path d="M26 10.109c0 0.281-0.203 0.547-0.406 0.75l-5.672 5.531 1.344 7.812c0.016 0.109 0.016 0.203 0.016 0.313 0 0.406-0.187 0.781-0.641 0.781-0.219 0-0.438-0.078-0.625-0.187l-7.016-3.687-7.016 3.687c-0.203 0.109-0.406 0.187-0.625 0.187-0.453 0-0.656-0.375-0.656-0.781 0-0.109 0.016-0.203 0.031-0.313l1.344-7.812-5.688-5.531c-0.187-0.203-0.391-0.469-0.391-0.75 0-0.469 0.484-0.656 0.875-0.719l7.844-1.141 3.516-7.109c0.141-0.297 0.406-0.641 0.766-0.641s0.625 0.344 0.766 0.641l3.516 7.109 7.844 1.141c0.375 0.063 0.875 0.25 0.875 0.719z"></path>
+            </symbol>
+            <symbol id="icon-star-half" viewBox="0 0 13 28">
+                <path d="M13 0.5v20.922l-7.016 3.687c-0.203 0.109-0.406 0.187-0.625 0.187-0.453 0-0.656-0.375-0.656-0.781 0-0.109 0.016-0.203 0.031-0.313l1.344-7.812-5.688-5.531c-0.187-0.203-0.391-0.469-0.391-0.75 0-0.469 0.484-0.656 0.875-0.719l7.844-1.141 3.516-7.109c0.141-0.297 0.406-0.641 0.766-0.641v0z"></path>
+            </symbol>
+        </defs>
+    </svg>
+    </body>
+</html>

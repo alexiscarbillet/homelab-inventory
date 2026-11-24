@@ -1,0 +1,38 @@
+{% extends 'layout.html.twig' %}
+
+{% set breadcrumb = buildBreadcrumb([
+    {'route': 'app_collection_index', 'trans': 'menu.collections'},
+    {'route': 'app_item_index', 'trans': 'label.items'}
+]) %}
+
+{% block title %}
+    {{ renderTitle(breadcrumb) }}
+{% endblock %}
+
+{% block breadcrumb %}
+    {{ renderBreadcrumb(breadcrumb) }}
+{% endblock %}
+
+{% block content %}
+    <div class="title-block">
+        <h1>All items</h1>
+    </div>
+
+    <div data-controller="filter">
+        <div class="row">
+            <div class="s12">
+                <input data-action="keyup->filter#filter" class="filter-input" autocomplete="off" type="text"
+                       placeholder="{{ 'filter.by_name'|trans }}"/>
+            </div>
+        </div>
+
+        {% if items|length > 0 %}
+            <div class="content-block">
+                {{ include('App/Collection/_items_' ~ displayMode ~ '.html.twig', {
+                    'items': items,
+                    'displayConfiguration': displayConfiguration
+                }) }}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

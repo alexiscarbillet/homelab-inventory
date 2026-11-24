@@ -1,0 +1,54 @@
+FROM dunglas/frankenphp:php8.6
+
+# Environment variables
+ENV APP_ENV=prod
+ENV PUID=1001
+ENV PGID=1001
+ENV USER=homelab-inventory
+ENV FRANKENPHP_CONFIG="worker /app/public/public/index.php"
+ENV FRANKENPHP_SERVER_NAME=":80"
+ENV COMPOSER_ALLOW_SUPERUSER=1
+
+COPY ./docker/Caddyfile-dev /etc/caddy/Caddyfile
+
+# Install some basics dependencies
+RUN apt-get update && \
+    apt-get install -y curl wget lsb-release gnupg2 && \
+# Add User and Group
+    addgroup --gid "$PGID" "$USER" && \
+    adduser --gecos '' --no-create-home --disabled-password --uid "$PUID" --gid "$PGID" "$USER" && \
+# Nodejs
+    curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg && \
+    NODE_MAJOR=26 && \
+    echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_MAJOR.x nodistro main" | tee /etc/apt/sources.list.d/nodesource.list && \
+# Install packages
+    apt-get update && \
+    apt-get install -y \
+    chromium \
+    libnss3 \
+    nss-plugin-pem \
+    ca-certificates \
+    apt-transport-https \
+    nodejs \
+    git \
+    unzip \
+    openssl \
+    supervisor && \
+# Install PHP extensions
+    install-php-extensions opcache pdo_pgsql pdo_mysql intl gd zip curl sockets mbstring && \
+#Install composer dependencies
+    curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer && \
+# Install javascript dependencies and build assets
+    npm install -g corepack && \
+    corepack enable && \
+# Add PHP config files
+    mkdir /run/php
+
+EXPOSE 80
+EXPOSE 443
+
+WORKDIR /app/public
+
+HEALTHCHECK CMD curl --fail http://localhost:80/ || exit 1
+
+ENTRYPOINT ["sh", "/app/public/docker/entrypoint-dev.sh" ]

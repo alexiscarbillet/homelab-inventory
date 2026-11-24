@@ -1,0 +1,175 @@
+<li>
+    <form class="search"
+          name="search"
+          method="get"
+          data-autocomplete-url="/search/autocomplete/"
+          action="{{ path('app_search_index') }}"
+          data-controller="search"
+    >
+        <div>
+            <input id="search_term"
+                   data-action="keyup->search#search click->search#open"
+                   name="search[term]"
+                   class="search-input placeholder"
+                   placeholder="{{ 'menu.search'|trans }}"
+                   autocomplete="off"
+            >
+            <input id="search_searchInData" type="checkbox" value="1" name="search[searchInData]" {{ app.user.searchInDataByDefaultEnabled ? 'checked' }}>
+        </div>
+        <ul class="autocomplete-results hidden" data-search-target="resultsWrapper"></ul>
+    </form>
+</li>
+
+<li class="{{ 'app_collection' in route or ('app_item' in route and route != 'app_item_index') ? 'current' }} sidebar-element">
+    <a href="{{ path('app_collection_index') }}">
+        <i class="fa fa-archive fa-fw"></i>
+        <span>{{ 'menu.collections'|trans }}</span>
+    </a>
+</li>
+<li class="{{ route == 'app_item_index' ? 'current' }} sidebar-element">
+    <a href="{{ path('app_item_index') }}">
+        <i class="fa fa-th fa-fw"></i>
+        <span>{{ 'label.items'|trans }}</span>
+    </a>
+</li>
+
+{% if isFeatureEnabled('wishlists') %}
+    <li class="{{ 'app_wishlist' in route or 'app_wish' in route ? 'current' }} sidebar-element">
+        <a href="{{ path('app_wishlist_index') }}">
+            <i class="fa fa-heart fa-fw"></i>
+            <span>{{ 'menu.wishlists'|trans }}</span>
+        </a>
+    </li>
+{% endif %}
+
+{% if isFeatureEnabled('tags') %}
+    <li class="{{ 'app_tag' in route ? 'current' }} sidebar-element">
+        <a href="{{ path('app_tag_index') }}">
+            <i class="fa fa-tags fa-fw"></i>
+            <span>{{ 'menu.tags'|trans }}</span>
+        </a>
+    </li>
+{% endif %}
+
+{% if isFeatureEnabled('signs') %}
+    <li class="{{ 'app_sign' in route ? 'current' }} sidebar-element">
+        <a href="{{ path('app_sign_index') }}">
+            <i class="fa fa-leaf fa-fw"></i>
+            <span>{{ 'menu.signs'|trans }}</span>
+        </a>
+    </li>
+{% endif %}
+
+{% if isFeatureEnabled('albums') %}
+    <li class="{{ 'app_album' in route or 'app_photo' in route  ? 'current' }} sidebar-element">
+        <a href="{{ path('app_album_index') }}">
+            <i class="fa fa-camera fa-fw"></i>
+            <span>{{ 'menu.albums'|trans }}</span>
+        </a>
+    </li>
+{% endif %}
+
+{% if isFeatureEnabled('loans') %}
+    <li class="{{ 'app_loan' in route ? 'current' }} sidebar-element">
+        <a href="{{ path('app_loan_index') }}">
+            <i class="fa fa-exchange fa-fw"></i>
+            <span>{{ 'menu.loans'|trans }}</span>
+        </a>
+    </li>
+{% endif %}
+
+{% if isFeatureEnabled('templates') %}
+    <li class="separate-item sidebar-element">
+        <div></div>
+    </li>
+
+    <li class="{{ 'app_template' in route ? 'current' }} sidebar-element">
+        <a href="{{ path('app_template_index') }}">
+            <i class="fa fa-clone fa-fw"></i>
+            <span>{{ 'menu.templates'|trans }}</span>
+        </a>
+    </li>
+    <li class="{{ 'app_choice_list' in route ? 'current' }} sidebar-element">
+        <a href="{{ path('app_choice_list_index') }}">
+            <i class="fa fa-list fa-fw"></i>
+            <span>{{ 'menu.choice_lists'|trans }}</span>
+        </a>
+    </li>
+    {% if isFeatureEnabled('scraping') %}
+        <li class="{{ 'app_scraper' in route ? 'current' }} sidebar-element">
+            <a href="{{ path('app_scraper_item_index') }}">
+                <i class="fa fa-magnet fa-fw"></i>
+                <span>{{ 'menu.scrapers'|trans }}</span>
+            </a>
+        </li>
+    {% endif %}
+
+    <li class="{{ 'advanced-item-search' in route ? 'current' }} sidebar-element">
+        <a href="{{ path('app_advanced_item_search_saved_searches') }}">
+            <i class="fa fa-search fa-fw"></i>
+            <span>{{ 'menu.saved_searches'|trans }}</span>
+        </a>
+    </li>
+{% endif %}
+
+{% if isFeatureEnabled('history') or isFeatureEnabled('statistics') %}
+    <li class="separate-item sidebar-element">
+        <div></div>
+    </li>
+{% endif %}
+
+{% if isFeatureEnabled('history') %}
+    <li class="{{ 'app_history' in route ? 'current' }} sidebar-element">
+        <a href="{{ path('app_history_index', {'search_history[classes]': ['item'], 'search_history[types]': ['create', 'delete']}) }}">
+            <i class="fa fa-history fa-fw"></i>
+            <span>{{ 'menu.history'|trans }}</span>
+        </a>
+    </li>
+{% endif %}
+
+{% if isFeatureEnabled('statistics') %}
+    <li class="{{ 'app_statistics' in route ? 'current' }} sidebar-element">
+        <a href="{{ path('app_statistics_index') }}">
+            <i class="fa fa-area-chart fa-fw"></i>
+            <span>{{ 'menu.statistics'|trans }}</span>
+        </a>
+    </li>
+{% endif %}
+
+{# MOBILE #}
+<li class="separate-item show-on-mobile sidebar-element">
+    <div></div>
+</li>
+<li class="{{ 'app_profile' in route ? 'current' }} show-on-mobile sidebar-element">
+    <a href="{{ path('app_profile_index') }}">
+        <i class="fa fa-user fa-fw"></i>
+        <span>{{ 'menu.profile'|trans }}</span>
+    </a>
+</li>
+<li class="{{ 'app_settings' in route ? 'current' }} show-on-mobile sidebar-element">
+    <a href="{{ path('app_settings_index') }}">
+        <i class="fa fa-gears fa-fw"></i>
+        <span>{{ 'menu.settings'|trans }}</span>
+    </a>
+</li>
+<li class="{{ 'app_tools' in route ? 'current' }} show-on-mobile sidebar-element">
+    <a href="{{ path('app_tools_index') }}">
+        <i class="fa fa-wrench fa-fw"></i>
+        <span>{{ 'menu.tools'|trans }}</span>
+    </a>
+</li>
+{% if is_granted('ROLE_ADMIN') %}
+    <li class="{{ 'app_admin' in route or 'translation' in route ? 'current' }}  show-on-mobile sidebar-element">
+        <a href="{{ path('app_admin_index') }}">
+            <i class="fa fa-eye fa-fw"></i>
+            <span>{{ 'menu.admin'|trans }}</span>
+        </a>
+    </li>
+{% endif %}
+<li class="show-on-mobile sidebar-element">
+    <a href="{{ path('app_security_logout') }}">
+        <i class="fa fa-power-off fa-fw"></i>
+        <span>{{ 'menu.logout'|trans }}</span>
+    </a>
+</li>
+
