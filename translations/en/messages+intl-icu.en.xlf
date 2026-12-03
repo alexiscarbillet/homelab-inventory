@@ -1099,6 +1099,30 @@
         <target>Main image</target>
       </segment>
     </unit>
+    <unit id="receiptLabel" name="label.receipt">
+      <segment state="translated">
+        <source>Receipt</source>
+        <target>Receipt</target>
+      </segment>
+    </unit>
+    <unit id="receiptHelp" name="help.receipt_upload">
+      <segment state="translated">
+        <source>PDF, JPEG, PNG, or WebP up to 10 MB. Only you can download this file.</source>
+        <target>PDF, JPEG, PNG, or WebP up to 10 MB. Only you can download this file.</target>
+      </segment>
+    </unit>
+    <unit id="deleteReceiptLabel" name="label.delete_receipt">
+      <segment state="translated">
+        <source>Remove receipt</source>
+        <target>Remove receipt</target>
+      </segment>
+    </unit>
+    <unit id="downloadReceiptButton" name="btn.download_receipt">
+      <segment state="translated">
+        <source>Download receipt</source>
+        <target>Download receipt</target>
+      </segment>
+    </unit>
     <unit id="Q14jRAj" name="label.list_related_items">
       <segment state="translated">
         <source>Related items</source>

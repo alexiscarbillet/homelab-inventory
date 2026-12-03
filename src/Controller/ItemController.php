@@ -20,12 +20,15 @@ use App\Repository\CollectionRepository;
 use App\Repository\ItemRepository;
 use App\Repository\TagRepository;
 use App\Service\ItemNameGuesser;
+use App\Service\ReceiptStorage;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -56,7 +59,8 @@ class ItemController extends AbstractController
         TagRepository $tagRepository,
         TranslatorInterface $translator,
         ItemNameGuesser $itemNameGuesser,
-        ManagerRegistry $managerRegistry
+        ManagerRegistry $managerRegistry,
+        ReceiptStorage $receiptStorage
     ): Response {
         $collection = null;
         if ($request->query->has('collection')) {
@@ -97,7 +101,7 @@ class ItemController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $managerRegistry->getManager()->persist($item);
-            $managerRegistry->getManager()->flush();
+            $this->saveReceipt($item, $receiptStorage, $managerRegistry);
 
             $this->addFlash('notice', $translator->trans('message.item_added', ['item' => $item->getName()]));
 
@@ -139,13 +143,14 @@ class ItemController extends AbstractController
         #[MapEntity(expr: 'repository.findById(id)')] Item $item,
         TranslatorInterface $translator,
         ManagerRegistry $managerRegistry,
-        ChoiceListRepository $choiceListRepository
+        ChoiceListRepository $choiceListRepository,
+        ReceiptStorage $receiptStorage
     ): Response {
         $form = $this->createForm(ItemType::class, $item);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $managerRegistry->getManager()->flush();
+            $this->saveReceipt($item, $receiptStorage, $managerRegistry);
             $this->addFlash('notice', $translator->trans('message.item_edited', ['item' => $item->getName()]));
 
             return $this->redirectToRoute('app_item_show', ['id' => $item->getId()]);
@@ -206,5 +211,58 @@ class ItemController extends AbstractController
     public function autocomplete(string $search, ItemRepository $itemRepository, JsonToItemTransformer $jsonToItemTransformer): JsonResponse
     {
         return new JsonResponse($jsonToItemTransformer->transform($itemRepository->findLike($search)), json: true);
+    }
+
+    #[Route(path: '/items/{id}/receipt', name: 'app_item_receipt', methods: ['GET'])]
+    public function receipt(
+        #[MapEntity(expr: 'repository.findById(id)')] Item $item,
+        ReceiptStorage $receiptStorage
+    ): BinaryFileResponse {
+        $user = $this->getUser();
+        $ownerId = $user instanceof User ? $user->getId() : null;
+        if ($ownerId === null || $item->getOwner()?->getId() !== $ownerId) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $filename = $item->getReceiptFilename();
+        if ($filename === null) {
+            throw $this->createNotFoundException();
+        }
+
+        $path = $receiptStorage->findPath($ownerId, $filename);
+        if ($path === null) {
+            throw $this->createNotFoundException();
+        }
+
+        $response = new BinaryFileResponse($path);
+        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'receipt.' . pathinfo($filename, PATHINFO_EXTENSION));
+        $response->headers->set('Cache-Control', 'private, no-store');
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+
+        return $response;
+    }
+
+    private function saveReceipt(Item $item, ReceiptStorage $receiptStorage, ManagerRegistry $managerRegistry): void
+    {
+        $user = $this->getUser();
+        $ownerId = $user instanceof User ? $user->getId() : null;
+        if ($ownerId === null || ($item->getOwner() !== null && $item->getOwner()->getId() !== $ownerId)) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $previousFilename = $item->getReceiptFilename();
+        $uploadedFile = $item->getReceiptFile();
+        if ($uploadedFile instanceof \Symfony\Component\HttpFoundation\File\UploadedFile) {
+            $item->setReceiptFilename($receiptStorage->store($uploadedFile, $ownerId));
+        } elseif ($item->getDeleteReceipt() === true) {
+            $item->setReceiptFilename(null);
+        }
+
+        $item->setReceiptFile(null)->setDeleteReceipt(false);
+        $managerRegistry->getManager()->flush();
+
+        if ($previousFilename !== null && $item->getReceiptFilename() !== $previousFilename) {
+            $receiptStorage->delete($ownerId, $previousFilename);
+        }
     }
 }

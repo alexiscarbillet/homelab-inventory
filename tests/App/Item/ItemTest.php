@@ -19,6 +19,7 @@ use App\Tests\Factory\TemplateFactory;
 use App\Tests\Factory\UserFactory;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Validator\Validator\TraceableValidator;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Zenstruck\Foundry\Test\Factories;
@@ -255,6 +256,50 @@ class ItemTest extends AppTestCase
         $this->assertFileExists(ItemFactory::first()->getImage());
         TagFactory::assert()->exists(['label' => 'Manga', 'owner' => $user->getId()]);
         TagFactory::assert()->exists(['label' => 'Frieren', 'owner' => $user->getId()]);
+    }
+
+    public function test_receipt_is_owner_only_and_can_be_removed(): void
+    {
+        $owner = UserFactory::createOne();
+        $this->client->loginUser($owner);
+        $collection = CollectionFactory::createOne([
+            'owner' => $owner,
+            'visibility' => VisibilityEnum::VISIBILITY_PUBLIC,
+        ]);
+
+        $this->client->request(Request::METHOD_GET, '/items/add?collection=' . $collection->getId());
+        $this->client->submitForm('Submit', [
+            'item[name]' => 'Receipt test item',
+            'item[collection]' => $collection->getId(),
+            'item[quantity]' => 1,
+            'item[visibility]' => VisibilityEnum::VISIBILITY_PUBLIC,
+            'item[receiptFile]' => $this->createFile('pdf'),
+        ]);
+
+        $this->assertResponseIsSuccessful();
+        $item = ItemFactory::first();
+        $receiptUrl = '/items/' . $item->getId() . '/receipt';
+        $this->assertNotNull($item->getReceiptFilename());
+
+        $this->client->request(Request::METHOD_GET, $receiptUrl);
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('attachment', $this->client->getResponse()->headers->get('Content-Disposition'));
+        $this->assertStringStartsWith('%PDF-', $this->client->getResponse()->getContent());
+
+        $this->client->loginUser(UserFactory::createOne());
+        $this->client->request(Request::METHOD_GET, $receiptUrl);
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $this->client->loginUser($owner);
+        $this->client->request(Request::METHOD_GET, '/items/' . $item->getId() . '/edit');
+        $this->client->submitForm('Submit', [
+            'item[deleteReceipt]' => 1,
+        ]);
+        $this->assertResponseIsSuccessful();
+        ItemFactory::assert()->exists(['id' => $item->getId(), 'receiptFilename' => null]);
+
+        $this->client->request(Request::METHOD_GET, $receiptUrl);
+        $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
     }
 
     public function test_duplicated_new_tag_is_created_once(): void

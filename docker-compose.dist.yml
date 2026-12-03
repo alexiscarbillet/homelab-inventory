@@ -26,6 +26,7 @@ services:
             - postgresql
         volumes:
             - "./docker/volumes/homelab-inventory/public/uploads:/app/public/public/uploads"
+            - "./docker/volumes/homelab-inventory/receipts:/app/public/var/receipts"
             - ./:/app/public
 
     postgresql:

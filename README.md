@@ -1,14 +1,15 @@
 # homelab-inventory
 
-A private, self-hosted catalog for household collections. Items support images,
-descriptions, custom metadata, categories, and tags.
+A private, self-hosted catalog for physical household goods. Items support
+images, descriptions, custom metadata, categories, tags, and purchase receipts.
 
 ## Features
 
-- Start with Books, Wii Games, PSP Games, and Trading Cards collection views; add
-  more categories as needed.
+- Start with Clothing, Electronics, Furniture, Household Goods, Other Goods,
+  and Trading Cards collection views; add more categories as needed.
 - Open **Items** for the complete catalog, or browse a category collection.
-- Add item photos, descriptive details, and custom metadata.
+- Add item photos, descriptive details, custom metadata, and a private receipt
+  attachment (PDF, JPEG, PNG, or WebP, up to 10 MB).
 - Filter and search items by collection and tag.
 - Expose Prometheus metrics at `/metrics` and emit structured JSON logs.
 
@@ -19,9 +20,9 @@ descriptions, custom metadata, categories, and tags.
 2. Start the app and PostgreSQL with `docker compose up --build -d`.
 3. Open `http://localhost:8081` and create the first account.
 
-Uploads and the database use named volumes. The `/metrics` endpoint is public
-for Prometheus scraping; restrict it to your trusted network at the reverse
-proxy or firewall.
+Uploads, private receipts, and the database use named volumes. Receipt
+downloads are owner-only. The `/metrics` endpoint is public for Prometheus
+scraping; restrict it to your trusted network at the reverse proxy or firewall.
 
 ## Upstream
 

@@ -144,6 +144,14 @@ class Item implements BreadcrumbableInterface, LoggableInterface, CacheableInter
     #[Groups(['item:read'])]
     private ?string $imageLargeThumbnail = null;
 
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
+    private ?string $receiptFilename = null;
+
+    #[Assert\File(mimeTypes: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], maxSize: '10M')]
+    private ?File $receiptFile = null;
+
+    private ?bool $deleteReceipt = null;
+
     #[ORM\Column(type: Types::INTEGER)]
     #[Groups(['item:read'])]
     private int $seenCounter = 0;
@@ -497,6 +505,42 @@ class Item implements BreadcrumbableInterface, LoggableInterface, CacheableInter
     public function setImageLargeThumbnail(?string $imageLargeThumbnail): Item
     {
         $this->imageLargeThumbnail = $imageLargeThumbnail;
+
+        return $this;
+    }
+
+    public function getReceiptFilename(): ?string
+    {
+        return $this->receiptFilename;
+    }
+
+    public function setReceiptFilename(?string $receiptFilename): Item
+    {
+        $this->receiptFilename = $receiptFilename;
+
+        return $this;
+    }
+
+    public function getReceiptFile(): ?File
+    {
+        return $this->receiptFile;
+    }
+
+    public function setReceiptFile(?File $receiptFile): Item
+    {
+        $this->receiptFile = $receiptFile;
+
+        return $this;
+    }
+
+    public function getDeleteReceipt(): ?bool
+    {
+        return $this->deleteReceipt;
+    }
+
+    public function setDeleteReceipt(?bool $deleteReceipt): Item
+    {
+        $this->deleteReceipt = $deleteReceipt;
 
         return $this;
     }

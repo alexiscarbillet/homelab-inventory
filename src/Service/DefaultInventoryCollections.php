@@ -12,10 +12,12 @@ use Doctrine\Persistence\ManagerRegistry;
 class DefaultInventoryCollections
 {
     private const array COLLECTIONS = [
-        'Books' => 'E3F2FD',
-        'Wii Games' => 'F3E5F5',
-        'PSP Games' => 'FBE9E7',
-        'Trading Cards' => 'E8EAF6',
+        'Clothing' => 'E3F2FD',
+        'Electronics' => 'F3E5F5',
+        'Furniture' => 'FBE9E7',
+        'Household Goods' => 'E8EAF6',
+        'Other Goods' => 'E8F5E9',
+        'Trading Cards' => 'FFF3E0',
     ];
 
     public function __construct(

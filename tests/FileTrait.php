@@ -20,6 +20,7 @@ trait FileTrait
     {
         return match ($type) {
             'png', 'jpeg', 'webp', 'avif' => $this->createImageContent($type, $width, $height),
+            'pdf' => "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF",
             'mp4' => pack('N', 24) . 'ftypisom' . pack('N', 512) . 'isomiso2',
             'json' => json_encode([
                 'name' => 'Nyancat',

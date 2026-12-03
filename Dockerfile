@@ -48,6 +48,7 @@ RUN set -eux ; \
     rm -rf /usr/local/bin/composer ; \
     rm -rf /app/public/public/uploads ; \
     mkdir -p /uploads ; \
+    mkdir -p /app/public/var/receipts ; \
     ln -s /uploads /app/public/public/uploads ; \
     # Set permissions \
     chown -R "$USER":"$USER" /app/public ; \
@@ -80,7 +81,7 @@ FROM inventory-base AS inventory-final
 
 COPY --from=build-node /app/public/build/ /app/public/public/build/
 
-VOLUME /uploads
+VOLUME /uploads /app/public/var/receipts
 
 EXPOSE 80
 EXPOSE 443

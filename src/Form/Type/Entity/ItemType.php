@@ -62,6 +62,15 @@ class ItemType extends AbstractType
                 'required' => false,
                 'label' => false,
             ])
+            ->add('receiptFile', FileType::class, [
+                'required' => false,
+                'label' => false,
+                'attr' => ['accept' => '.pdf,.jpg,.jpeg,.png,.webp'],
+            ])
+            ->add('deleteReceipt', CheckboxType::class, [
+                'label' => false,
+                'required' => false,
+            ])
             ->add('deleteImage', CheckboxType::class, [
                 'label' => false,
                 'required' => false,
@@ -117,6 +126,10 @@ class ItemType extends AbstractType
                 $data = $event->getData();
                 if (($data['file'] ?? null) instanceof UploadedFile) {
                     $data['fileUrl'] = null;
+                }
+
+                if (($data['receiptFile'] ?? null) instanceof UploadedFile) {
+                    $data['deleteReceipt'] = false;
                 }
 
                 if (!empty($data['deleteImage'])) {

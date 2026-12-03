@@ -11,6 +11,10 @@
             {{ form_row(form.file, {'preview_label': 'label.main_image'}) }}
             {{ form_row(form.fileUrl, {'attr': {'data-scraping-target': 'imageInput'}}) }}
             {{ form_row(form.scrapedFromUrl, {'attr': {'data-scraping-target': 'scrapedUrlInput'}}) }}
+            {{ form_row(form.receiptFile, {'label': 'label.receipt', 'help': 'help.receipt_upload'}) }}
+            {% if item.receiptFilename is not empty %}
+                {{ form_row(form.deleteReceipt, {'label': 'label.delete_receipt'}) }}
+            {% endif %}
 
             {% if isFeatureEnabled('scraping') %}
                 <div class="row">

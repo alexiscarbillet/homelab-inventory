@@ -21,6 +21,7 @@ services:
       DB_VERSION: "18"
     volumes:
       - inventory_uploads:/uploads
+      - inventory_receipts:/app/public/var/receipts
     depends_on:
       database:
         condition: service_healthy
@@ -43,4 +44,5 @@ services:
 
 volumes:
   inventory_uploads:
+  inventory_receipts:
   inventory_database:
