@@ -22,10 +22,10 @@
         "doctrine/doctrine-migrations-bundle": "4.0.1",
         "doctrine/orm": "3.8.0",
         "doctrine/persistence": "4.2.1",
-        "league/commonmark": "2.10.10",
+        "league/commonmark": "2.10.11",
         "lexik/jwt-authentication-bundle": "3.2.0",
         "maennchen/zipstream-php": "3.2.2",
-        "mtdowling/jmespath.php": "2.10.0",
+        "mtdowling/jmespath.php": "2.11.0",
         "nelmio/cors-bundle": "2.6.1",
         "symfony/asset": "8.1.0",
         "symfony/browser-kit": "v8.2.0",
@@ -76,7 +76,7 @@
         "twig/twig": "3.31.1"
     },
     "require-dev": {
-        "brianium/paratest": "7.29.0",
+        "brianium/paratest": "7.30.0",
         "dama/doctrine-test-bundle": "8.8.0",
         "friendsofphp/php-cs-fixer": "3.95.32",
         "igor-php/igor-php": "0.11.0",
@@ -87,7 +87,7 @@
         "symfony/stopwatch": "8.1.0",
         "symfony/var-dumper": "8.1.10",
         "symfony/web-profiler-bundle": "8.1.11",
-        "zenstruck/foundry": "2.17.0"
+        "zenstruck/foundry": "2.17.1"
     },
     "config": {
         "allow-plugins": {
