@@ -80,6 +80,27 @@
     {% endapply %}
 {% endblock _import_upload_archiveFile_widget %}
 
+{# The item receipt (PDF or image): a plain file input that keeps the field's own accept list.
+   Through file_widget it showed the item's image preview, accepted images only, and rendered
+   the image's deleteImage checkbox a second time. #}
+{% block _item_receiptFile_widget %}
+    {% apply spaceless %}
+        <div class="input-field file-data" data-controller="file-input">
+            <div class="btn" data-action="click->file-input#openUpload">
+                <i class="fa fa-upload fa-fw"></i>&nbsp;&nbsp;{{ 'label.receipt'|trans }}
+            </div>
+
+            <input {{ block('widget_attributes') }}
+                   type="file"
+                   data-action="change->file-input#displayFilename"
+                   data-file-input-target="input"
+            >
+
+            <div class="filename">&nbsp;&nbsp;&nbsp;<span data-file-input-target="filename"></span></div>
+        </div>
+    {% endapply %}
+{% endblock _item_receiptFile_widget %}
+
 {% block file_widget %}
     {% apply spaceless %}
         <div class="row row-file">
@@ -109,7 +130,7 @@
                                     accept="image/png, image/jpeg, image/jpg, image/webp, image/avif"
                             />
                         </label>
-                        {% if form.parent.deleteImage is defined %}
+                        {% if form.vars.name == 'file' and form.parent.deleteImage is defined %}
                             <button type="button"
                                     class="btn waves-effect waves-light btn-cancel"
                                     data-action="click->preview#remove"
@@ -119,7 +140,7 @@
                             </button>
                         {% endif %}
                     </div>
-                    {% if form.parent.deleteImage is defined %}
+                    {% if form.vars.name == 'file' and form.parent.deleteImage is defined %}
                         <span class="hidden">{{ form_row(form.parent.deleteImage, {'attr': {'data-preview-target': 'deleteCheckbox'}}) }}</span>
                     {% endif %}
                 </div>

@@ -17,9 +17,9 @@ class PrometheusMetricsTest extends AppTestCase
 
     public function test_metrics_are_public_and_use_prometheus_exposition_format(): void
     {
-        UserFactory::createOne(['username' => 'privateInventoryUser']);
-
+        // The client first: creating the user boots the kernel, and createClient() refuses a booted one.
         $client = static::createClient();
+        UserFactory::createOne(['username' => 'privateInventoryUser']);
         $response = $client->request(Request::METHOD_GET, '/metrics');
 
         $this->assertResponseIsSuccessful();
