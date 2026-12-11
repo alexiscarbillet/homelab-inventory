@@ -284,7 +284,8 @@ class ItemTest extends AppTestCase
         $this->client->request(Request::METHOD_GET, $receiptUrl);
         $this->assertResponseIsSuccessful();
         $this->assertStringContainsString('attachment', $this->client->getResponse()->headers->get('Content-Disposition'));
-        $this->assertStringStartsWith('%PDF-', $this->client->getResponse()->getContent());
+        // A BinaryFileResponse streams the file: getContent() is always false, so read the file it serves.
+        $this->assertStringStartsWith('%PDF-', file_get_contents($this->client->getResponse()->getFile()->getPathname()));
 
         $this->client->loginUser(UserFactory::createOne());
         $this->client->request(Request::METHOD_GET, $receiptUrl);
