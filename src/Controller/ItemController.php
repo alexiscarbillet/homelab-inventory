@@ -19,6 +19,7 @@ use App\Repository\ChoiceListRepository;
 use App\Repository\CollectionRepository;
 use App\Repository\ItemRepository;
 use App\Repository\TagRepository;
+use App\Security\Identity\CertificateAuthenticator;
 use App\Service\ItemNameGuesser;
 use App\Service\ReceiptStorage;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -218,6 +219,12 @@ class ItemController extends AbstractController
         #[MapEntity(expr: 'repository.findById(id)')] Item $item,
         ReceiptStorage $receiptStorage
     ): BinaryFileResponse {
+        // Members browse the owner's catalog as the owner's account (CertificateAuthenticator), so the
+        // ownership check below would let them through: receipts stay with the admin.
+        if ($this->isGranted(CertificateAuthenticator::ROLE_READONLY)) {
+            throw $this->createAccessDeniedException();
+        }
+
         $user = $this->getUser();
         $ownerId = $user instanceof User ? $user->getId() : null;
         if ($ownerId === null || $item->getOwner()?->getId() !== $ownerId) {
