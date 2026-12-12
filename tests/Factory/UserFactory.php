@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Factory;
 
 use App\Entity\User;
+use App\Enum\CurrencyEnum;
 use App\Enum\DateFormatEnum;
 use App\Enum\RoleEnum;
 use App\Enum\ThemeEnum;
@@ -20,12 +21,16 @@ final class UserFactory extends \Zenstruck\Foundry\Persistence\PersistentObjectF
     protected function defaults(): array|callable
     {
         return [
-            'username' => self::faker()->unique()->word(),
+            // Valid for User's username rule (2-32 letters, digits, _): faker's word() can be
+            // a one-letter word ("a"), which made every form that validates the user fail at random.
+            'username' => self::faker()->unique()->regexify('[a-z][a-z0-9_]{5,15}'),
             'email' => self::faker()->unique()->email(),
             'plainPassword' => 'Password1!',
             'enabled' => true,
             'roles' => [RoleEnum::ROLE_USER],
-            'currency' => self::faker()->currencyCode(),
+            // One the settings form offers: CurrencyEnum leaves out historic currencies, such as
+            // SLL ("Sierra Leonean Leone (1964—2022)"), which faker's currencyCode() still returns.
+            'currency' => self::faker()->randomElement(array_keys(CurrencyEnum::getCurrencyLabels())),
             'locale' => 'en',
             'timezone' => self::faker()->timezone(),
             'dateFormat' => DateFormatEnum::FORMAT_HYPHEN_YMD,
