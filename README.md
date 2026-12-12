@@ -24,6 +24,16 @@ Uploads, private receipts, and the database use named volumes. Receipt
 downloads are owner-only. The `/metrics` endpoint is public for Prometheus
 scraping; restrict it to your trusted network at the reverse proxy or firewall.
 
+## Lab certificate sign-in
+
+With `IDENTITY_REQUIRED=true` (the homelab deployment) people sign in with their client
+certificate, forwarded by Traefik; there are no passwords. An `admin` certificate has its own
+account and edits the catalog; a `member` certificate reads the catalog of `INVENTORY_OWNER`.
+Members never see receipts. `DEV_IDENTITY=admin:alice` stands in for the certificate in local
+runs. `/healthz` answers without anyone signed in, and metrics are served on `METRICS_PORT` only.
+
+`homelab-publish` pushes `ghcr.io/<owner>/homelab-inventory:sha-<commit>` after CI passes on main.
+
 ## Upstream
 
 This application privately imports and adapts [Koillection](https://github.com/benjaminjonard/koillection),

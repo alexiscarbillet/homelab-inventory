@@ -144,7 +144,7 @@
 
 </div>
 
-{% if item.receiptFilename is not empty and app.user is not null and item.owner is not null and item.owner.id == app.user.id %}
+{% if item.receiptFilename is not empty and app.user is not null and item.owner is not null and item.owner.id == app.user.id and not is_granted('ROLE_READONLY') %}
     <div class="content-block">
         <a href="{{ path('app_item_receipt', {id: item.id}) }}" class="btn waves-effect waves-light">
             {{ 'btn.download_receipt'|trans }}
