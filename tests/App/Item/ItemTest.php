@@ -284,11 +284,14 @@ class ItemTest extends AppTestCase
         $this->client->request(Request::METHOD_GET, $receiptUrl);
         $this->assertResponseIsSuccessful();
         $this->assertStringContainsString('attachment', $this->client->getResponse()->headers->get('Content-Disposition'));
-        $this->assertStringStartsWith('%PDF-', $this->client->getResponse()->getContent());
+        // A BinaryFileResponse streams the file: getContent() is always false, so read the file it serves.
+        $this->assertStringStartsWith('%PDF-', file_get_contents($this->client->getResponse()->getFile()->getPathname()));
 
+        // Another user: the ownership Doctrine filter already hides the item from the lookup, so it
+        // is a 404 (the item's existence is not revealed) before the controller's own 403 check.
         $this->client->loginUser(UserFactory::createOne());
         $this->client->request(Request::METHOD_GET, $receiptUrl);
-        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
 
         $this->client->loginUser($owner);
         $this->client->request(Request::METHOD_GET, '/items/' . $item->getId() . '/edit');
