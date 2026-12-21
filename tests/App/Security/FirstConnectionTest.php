@@ -61,10 +61,14 @@ class FirstConnectionTest extends AppTestCase
             ->findBy(['owner' => $user], ['title' => 'ASC'])
         ;
 
-        $this->assertSame(
-            ['Clothing', 'Electronics', 'Furniture', 'Household Goods', 'Other Goods', 'Trading Cards'],
-            array_map(static fn($collection): ?string => $collection->getTitle(), $collections)
-        );
+        $titles = array_map(static fn($collection): ?string => $collection->getTitle(), $collections);
+        sort($titles);
+        $expected = [
+            'Clothing', 'DS Games', 'Ebooks', 'Electronics', 'Furniture', 'GBA Games', 'GameCube Games',
+            'Household Goods', 'Nintendo Switch Games', 'Other Goods', 'PSP Games', 'Trading Cards', 'Wii Games',
+        ];
+        sort($expected);
+        $this->assertSame($expected, $titles);
     }
 
     public function test_cant_redo_first_connection(): void

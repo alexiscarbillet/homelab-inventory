@@ -1,12 +1,16 @@
 # homelab-inventory
 
-A private, self-hosted catalog for physical household goods. Items support
-images, descriptions, custom metadata, categories, tags, and purchase receipts.
+A private, self-hosted catalog for everything owned, physical or virtual: household
+goods, games, books and ebooks, digital purchases. Items support images,
+descriptions, custom metadata, categories, tags, and purchase receipts. It took in
+the former library app (homelab-library), so the games and ebooks live here too.
 
 ## Features
 
-- Start with Clothing, Electronics, Furniture, Household Goods, Other Goods,
-  and Trading Cards collection views; add more categories as needed.
+- Start with physical goods collections (Clothing, Electronics, Furniture,
+  Household Goods, Other Goods, Trading Cards), game collections (DS, GBA,
+  GameCube, Nintendo Switch, PSP, Wii) and Ebooks; add more categories as needed,
+  or nest them (Koillection collections can hold sub-collections).
 - Open **Items** for the complete catalog, or browse a category collection.
 - Add item photos, descriptive details, custom metadata, and a private receipt
   attachment (PDF, JPEG, PNG, or WebP, up to 10 MB).
