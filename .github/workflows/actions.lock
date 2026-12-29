@@ -15,7 +15,7 @@ workflows:
         - 'symfonycorp/security-checker-action@v5'
     '.github/workflows/homelab-composer-update.yml':
         - 'actions/checkout@v7.0.1'
-        - 'shivammathur/setup-php@2.40.0'
+        - 'shivammathur/setup-php@2.41.0'
     '.github/workflows/homelab-publish.yml':
         - 'actions/attest-build-provenance@v4.2.2'
         - 'actions/checkout@v7.0.1'
@@ -82,9 +82,9 @@ dependencies:
         commit: 'sha1-176a747ab7e287e3ff4787bf8a148716375ca118'
         owner_id: 1429781
         repo_id: 258660849
-    'shivammathur/setup-php@2.40.0':
-        ref: '2.40.0'
-        commit: 'sha1-eb7c497e18156a6bbabfef1d3a82760b9eda3962'
+    'shivammathur/setup-php@2.41.0':
+        ref: '2.41.0'
+        commit: 'sha1-c91f2a269170e088f7ac26baf75b2ed61772ce8a'
         owner_id: 1571086
         repo_id: 206578964
     'symfonycorp/security-checker-action@v5':
